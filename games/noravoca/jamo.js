@@ -32,14 +32,46 @@ function kstDate(now = Date.now()) {
   return new Date(now + 9 * 3600e3).toISOString().slice(0, 10);
 }
 
-// 날짜 + 문제 번호를 FNV-1a로 해시해 정답 인덱스를 고릅니다.
-function pickIndex(date, num, size) {
+// 하루 문제 구성: 난이도마다 1~100번, parts는 [자모 수, 학습용 어휘 등급, 문제 수]
+// 비율은 둘 다 3:7이고, 그날 두 난이도의 정답은 모두 서로 다릅니다.
+const DAILY_COUNT = 100;
+const LEVELS = {
+  easy: { name: '쉬움', parts: [[5, 'AB', 30], [6, 'AB', 70]] },
+  hard: { name: '어려움', parts: [[6, 'BC', 30], [7, 'BC', 70]] },
+};
+
+// FNV-1a 해시
+function fnv(s) {
   let h = 0x811c9dc5;
-  for (const ch of `${date}#${num}`) {
-    h ^= ch.charCodeAt(0);
-    h = Math.imul(h, 0x01000193);
-  }
-  return (h >>> 0) % size;
+  for (const ch of s) { h ^= ch.charCodeAt(0); h = Math.imul(h, 0x01000193); }
+  return h >>> 0;
 }
 
-if (typeof module !== 'undefined') module.exports = { toJamo, judge, kstDate, pickIndex };
+// 날짜를 시드로 그날의 정답 목록을 만듭니다. { easy: [100단어], hard: [100단어] }, n번 문제 = 목록[n - 1]
+// 정답 목록(words.js)이나 이 순서가 바뀌면 같은 날짜의 문제가 달라집니다. (check.js가 지문으로 확인)
+function dailyAnswers(date, words) {
+  let a = fnv(`noravoca#${date}`);
+  const r = () => { // mulberry32
+    a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  const shuffle = list => {
+    for (let i = list.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [list[i], list[j]] = [list[j], list[i]]; }
+    return list;
+  };
+  const used = new Set(), out = {};
+  for (const [level, { parts }] of Object.entries(LEVELS)) {
+    const list = [];
+    for (const [n, grades, count] of parts) {
+      const picked = shuffle([...grades].flatMap(g => words[n][g]).filter(w => !used.has(w))).slice(0, count);
+      picked.forEach(w => used.add(w));
+      list.push(...picked);
+    }
+    out[level] = shuffle(list); // 5자·6자가 번호에 고루 섞이도록
+  }
+  return out;
+}
+
+if (typeof module !== 'undefined') module.exports = { toJamo, judge, kstDate, fnv, dailyAnswers, LEVELS, DAILY_COUNT };

@@ -137,7 +137,7 @@
     <p class="desc">단어를 자모로 풀어 6번 안에 맞혀 보세요.<br>같은 날 같은 번호·난이도면 모두 같은 문제예요.</p>
     <p class="solved" id="solved" hidden></p>
     <label class="field">문제 번호
-      <input name="n" type="number" inputmode="numeric" min="1" max="9999" required placeholder="1 ~ 9999" autofocus>
+      <input name="n" type="number" inputmode="numeric" min="1" max="100" required placeholder="1 ~ 100" autofocus>
     </label>
     <div class="seg" role="radiogroup" aria-label="난이도">
       <label><input type="radio" name="d" value="easy" checked><span>쉬움<small>자모 5·6개</small></span></label>
@@ -163,12 +163,9 @@
 <script src="jamo.js"></script>
 <script>
 const ROWS = 6;
-// 난이도별 자모 수와 학습용 어휘 등급(A가 가장 쉬움). check.js와 같아야 합니다.
-const LEVELS = {
-  easy: { name: '쉬움', lengths: [5, 6], grades: 'AB' },
-  hard: { name: '어려움', lengths: [6, 7], grades: 'BC' },
-};
+// 난이도 구성(LEVELS)과 하루 문제 수(DAILY_COUNT)는 jamo.js에 있습니다.
 const date = kstDate();
+const answers = dailyAnswers(date, WORDS); // 그날 난이도별 정답 목록, n번 = [n - 1]
 const params = new URLSearchParams(location.search);
 const num = parseInt(params.get('n'), 10);
 const level = params.get('d') === 'hard' ? 'hard' : 'easy'; // 없거나 잘못되면 쉬움
@@ -214,11 +211,17 @@ try {
 } catch {}
 const save = v => { try { localStorage.setItem(`${TODAY}${num}:${level}`, JSON.stringify(v)); } catch {} };
 
-if (!(num >= 1)) {
+// 기록이 지금 정답과 같은 문제의 것인지 (문제 구성이 바뀐 날의 예전 기록은 무시)
+const recFor = (n, d) => {
+  const rec = saved[`${n}:${d}`], word = answers[d][n - 1];
+  return rec && word && rec.a === fnv(word) ? rec : null;
+};
+
+if (!(num >= 1 && num <= DAILY_COUNT)) {
   $('today').textContent = fmtDate(date);
   // 오늘 끝낸 문제를 난이도별로 바로 열 수 있게 표시
   const done = Object.keys(LEVELS).map(d => {
-    const nums = Object.keys(saved).filter(k => k.endsWith(`:${d}`) && saved[k]?.done).map(k => parseInt(k, 10)).sort((a, b) => a - b);
+    const nums = Array.from({ length: DAILY_COUNT }, (_, i) => i + 1).filter(n => recFor(n, d)?.done);
     return nums.length ? `<span>${LEVELS[d].name} ${nums.map(n => `<a href="?n=${n}&d=${d}">${n}</a>`).join(' ')}</span>` : '';
   }).join('');
   if (done) { $('solved').innerHTML = `오늘 푼 문제 ✓ ${done}`; $('solved').hidden = false; }
@@ -229,9 +232,7 @@ if (!(num >= 1)) {
 
 function start() {
   // 난이도에 맞는 자모 수·등급의 정답을 한 목록으로 합쳐 고르고, 칸 수는 정답 길이를 따릅니다.
-  const { lengths, grades } = LEVELS[level];
-  const all = lengths.flatMap(n => [...grades].flatMap(g => WORDS[n][g]));
-  const answerWord = all[pickIndex(date, num, all.length)];
+  const answerWord = answers[level][num - 1];
   const answer = toJamo(answerWord);
   const COLS = answer.length;
   const valid = new Set(WORDS[COLS].valid.map(w => toJamo(w).join('')));
@@ -241,7 +242,7 @@ function start() {
   const history = [];
   const guesses = []; // 제출한 자모 문자열 (기록 저장용)
   let row = 0, cur = [], done = false;
-  const persist = () => save({ rows: guesses, hints: hintsUsed, done });
+  const persist = () => save({ rows: guesses, hints: hintsUsed, done, a: fnv(answerWord) });
 
   // 힌트: 누를 때마다 음절 수, 초성 순으로 하나씩 공개
   const SYL_CHO = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
@@ -259,11 +260,11 @@ function start() {
 
   $('title').textContent = `${num}번 · ${LEVELS[level].name} · 자모 ${COLS}개`;
   $('date').textContent = fmtDate(date);
-  // 같은 난이도로 이전·다음 번호 이동 (1~9999 범위 밖이면 숨김)
+  // 같은 난이도로 이전·다음 번호 이동 (1~100 범위 밖이면 숨김)
   $('prev').href = `?n=${num - 1}&d=${level}`;
   $('next').href = `?n=${num + 1}&d=${level}`;
   $('prev').classList.toggle('off', num <= 1);
-  $('next').classList.toggle('off', num >= 9999);
+  $('next').classList.toggle('off', num >= DAILY_COUNT);
   $('game').hidden = $('kb').hidden = $('home').hidden = $('mid').hidden = false;
   Object.assign($('grid').style, { gridTemplateColumns: `repeat(${COLS}, 1fr)`, maxWidth: `${COLS * 60}px` });
 
@@ -359,7 +360,7 @@ function start() {
   }
 
   // 오늘 이 문제를 이미 하고 있었다면 힌트와 제출한 줄을 그대로 되살립니다.
-  const rec = saved[`${num}:${level}`];
+  const rec = recFor(num, level);
   if (rec) {
     for (let i = 0; i < Math.min(rec.hints || 0, HINTS.length); i++) $('hintBtn').click();
     (rec.rows || []).forEach(r => { if (!done) { cur = [...r]; submit(); } });
