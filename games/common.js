@@ -1,5 +1,5 @@
 // 미니 퍼즐 공통 스크립트: <head>에서 불러와 테마를 그리기 전에 적용합니다.
-// 테마 키 'theme'은 목록·자모 맞추기와 공유합니다.
+// 테마 키 'theme'은 목록·노라보카와 공유합니다.
 try { const t = localStorage.getItem('theme'); if (['light', 'dark', 'darker'].includes(t)) document.documentElement.dataset.theme = t; } catch {}
 
 const $ = id => document.getElementById(id);
@@ -11,7 +11,7 @@ function shuffle(a, r = Math.random) {
   return a;
 }
 
-// 한국 날짜(KST)와 FNV-1a 해시: 자모 맞추기(noravoca/jamo.js)와 같은 방식
+// 한국 날짜(KST)와 FNV-1a 해시: 노라보카(noravoca/jamo.js)와 같은 방식
 const kstDate = (now = Date.now()) => new Date(now + 9 * 3600e3).toISOString().slice(0, 10);
 function fnv(s) {
   let h = 0x811c9dc5;
@@ -34,7 +34,7 @@ function fmtDate(d) {
   return `${y}년 ${m}월 ${day}일 (${'일월화수목금토'[new Date(Date.UTC(y, m - 1, day)).getUTCDay()]})`;
 }
 
-// 매일 문제 공통 틀 (자모 맞추기와 같은 방식)
+// 매일 문제 공통 틀 (노라보카와 같은 방식)
 // 주소에 ?n=번호&d=난이도가 없으면 시작 화면을, 있으면 run(난수, 난이도, 완료 함수)을 실행합니다.
 // 같은 날짜·번호·난이도면 누구나 같은 판이 나옵니다. id를 바꾸면 모든 판이 바뀌니 고정해 두세요.
 const DAILY_MAX = 10;

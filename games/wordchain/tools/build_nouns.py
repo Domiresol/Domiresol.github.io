@@ -31,7 +31,7 @@ def main(src, dst, common_dst):
         if HANGUL.match(word):
             nouns.add(word)
 
-    # 컴퓨터용 쉬운 단어: 자모 맞추기 정답 목록(A·B·C 등급) 중 사전 명사에 있는 것
+    # 컴퓨터용 쉬운 단어: 노라보카 정답 목록(A·B·C 등급) 중 사전 명사에 있는 것
     words_js = os.path.join(os.path.dirname(__file__), '..', '..', 'noravoca', 'words.js')
     with open(words_js, encoding='utf-8') as f:
         lists = re.findall(r'^\s+[ABC]: "([^"]*)"', f.read(), re.M)

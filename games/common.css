@@ -1,4 +1,4 @@
-/* 미니 퍼즐 공통 스타일: 색상 값은 자모 맞추기(noravoca)와 같습니다. */
+/* 미니 퍼즐 공통 스타일: 색상 값은 노라보카(noravoca)와 같습니다. */
 :root {
   color-scheme: light;
   --bg: #f3f3f3; --panel: #fff; --text: #222; --muted: #777; --line: #ddd; --line-strong: #999;
@@ -79,7 +79,7 @@ main { width: 100%; max-width: 420px; padding: 16px; background: var(--panel); }
 #msg .share { margin-top: 8px; padding: 10px 14px; border: 0; border-radius: 8px; background: var(--accent);
               color: var(--on-accent); font-weight: 700; }
 
-/* 매일 문제: 상단 번호 이동과 시작 화면 (자모 맞추기와 같은 모양) */
+/* 매일 문제: 상단 번호 이동과 시작 화면 (노라보카와 같은 모양) */
 header .mid { grid-column: 2; display: flex; align-items: center; justify-content: space-between; gap: 4px; }
 .nav { width: 32px; height: 32px; flex: none; display: flex; align-items: center; justify-content: center;
        border-radius: 50%; color: var(--text); text-decoration: none; font-size: 1.4rem; line-height: 1; }
@@ -105,7 +105,7 @@ header .mid { grid-column: 2; display: flex; align-items: center; justify-conten
 .help { margin: 0; padding: 12px 14px; border-radius: 12px; background: var(--soft); color: var(--muted);
         font-size: .85rem; line-height: 1.6; }
 
-/* 화면 키패드 (자모 맞추기 키보드와 같은 모양) */
+/* 화면 키패드 (노라보카 키보드와 같은 모양) */
 .kb { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
 .kb .row { display: flex; gap: 5px; justify-content: center; }
 .kb button { flex: 1; max-width: 64px; height: 50px; padding: 0; border: 0; border-radius: 8px; background: var(--key);
