@@ -364,7 +364,15 @@
         color: #444;
     }
 
-    .couple-row .role { color: #888; font-weight: 700; }
+    /* 부모 이름이 남는 폭을 차지하고, 관계는 이름 앞 고정 폭 칸에 가운데 정렬해 두 줄의 아들/딸을 맞춥니다. */
+    .couple-row > span:first-child { flex: 1; text-align: left; }
+
+    .couple-row .role {
+        flex: 0 0 7em;
+        text-align: center;
+        color: #888;
+        font-weight: 700;
+    }
 
     .inline-flower {
         height: 1em;
@@ -790,7 +798,7 @@
         </div>
 
         <div class="countdown-caption" id="remainTime"></div>
-        <div style="margin-top: 20px;">
+        <div style="margin-top: 80px;">
             <div class="couple-row"><span>김관용 · 윤영주 의</span><span class="role">아들</span><span style="font-weight: 700; font-size: 1.3rem;">다솔</span></div>
             <div class="couple-row"><span>정병렬 · <img class="inline-flower" src="images/src/flower99.png" alt="">최윤심 의</span><span class="role">딸</span><span style="font-weight: 700; font-size: 1.3rem;">은경</span></div>
         </div>
