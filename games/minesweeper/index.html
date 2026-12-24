@@ -14,6 +14,9 @@
   #board .cell { border: 0; border-radius: 4px; background: var(--cover); font-size: var(--fs); }
   #board .open { background: var(--soft); cursor: default; }
   #board .boom { background: var(--bad); }
+  /* 힌트: 논리로 확정할 수 있는 칸이 반짝임 (지뢰인지 안전한지는 알려 주지 않음) */
+  #board .hint { box-shadow: inset 0 0 0 2px var(--accent-line); animation: glow .8s ease-in-out infinite alternate; }
+  @keyframes glow { to { background: var(--accent); } }
   .n1 { color: #3b82f6 !important; } .n2 { color: #22a35a !important; } .n3 { color: #e5484d !important; }
   .n4 { color: #8b5cf6 !important; } .n5 { color: #d97706 !important; } .n6 { color: #0891b2 !important; }
   .n7, .n8 { color: var(--muted) !important; }
@@ -43,6 +46,7 @@
   </form>
   <div class="bar">
     <span class="pill">💣 <b id="left">0</b></span><span class="pill">시간 <b id="time">0:00</b></span>
+    <button id="hintBtn" type="button">💡 힌트</button>
     <button id="flagMode" type="button" aria-pressed="false">🚩 깃발</button>
     <button id="new" type="button">새 게임</button>
   </div>
@@ -51,6 +55,7 @@
   <p class="help">숫자는 주변 8칸에 있는 지뢰 수예요. 지뢰가 아닌 칸을 모두 열면 성공!
     오른쪽 클릭이나 <b>🚩 깃발</b> 버튼으로 깃발을 꽂아요. 첫 칸은 항상 안전하고,
     깃발 수가 맞는 숫자를 누르면 주변 칸이 한꺼번에 열립니다.
+    <b>💡 힌트</b>는 지금 열린 숫자만으로 확정할 수 있는 칸(지뢰든 안전한 칸이든)을 반짝여 줘요.
     화면이 좁으면 가로로 긴 판은 세로로 돌려서 보여 줘요.</p>
 </main>
 <script>
@@ -60,7 +65,7 @@ const LEVELS = { easy: [9, 9, 10], mid: [16, 16, 40], hard: [30, 16, 99] };
 const LIMIT = { w: [9, 30], h: [9, 24] };
 const CELL_MIN = 20, CELL_MAX = 36; // 칸 크기(px): 이보다 작아지면 가로 스크롤, 크면 이 크기로 고정
 const clock = timer($('time'));
-let W, H, M, mine, cnt, open, flag, opened, started, done, boom;
+let W, H, M, mine, cnt, open, flag, opened, started, done, boom, hints = 0, glow = new Set();
 
 // 사용자 지정 값: 브라우저에 기억 (없거나 막혀 있으면 기본값)
 let custom = { w: 20, h: 12, m: 40 };
@@ -96,7 +101,7 @@ function newGame() {
   if (W > H && W * CELL_MIN > room) [W, H] = [H, W];
   const cell = Math.max(CELL_MIN, Math.min(CELL_MAX, room / W));
   mine = Array(W * H).fill(false); open = Array(W * H).fill(false); flag = Array(W * H).fill(false);
-  opened = 0; started = done = false; boom = -1;
+  opened = 0; started = done = false; boom = -1; hints = 0; glow = new Set();
   clock.reset();
   $('msg').textContent = '';
   Object.assign($('board').style, { gridTemplateColumns: `repeat(${W}, 1fr)`, width: `${W * cell}px` });
@@ -123,8 +128,43 @@ function openCell(i) {
   }
 }
 
+// 화면에 보이는 정보(열린 숫자)만으로 확정되는 닫힌 칸을 찾습니다. 실제 지뢰 배치는 보지 않습니다.
+// 깃발은 사용자가 틀리게 꽂았을 수 있어 믿지 않고 닫힌 칸으로 취급합니다.
+// 규칙: ① 숫자 하나로 확정(남은 지뢰 0 → 모두 안전, 남은 지뢰 = 남은 칸 → 모두 지뢰)
+//       ② 두 숫자의 칸이 포함 관계면 차이 칸에 대해 ①과 같은 판단. 바뀌는 게 없을 때까지 반복.
+// ponytail: 세 개 이상 숫자를 함께 따져야 풀리는 칸은 못 찾음. 필요하면 경계 칸 전수 조사로 확장.
+function deduce() {
+  const known = new Map(); // 칸 → 'mine' | 'safe'
+  const mark = (cells, v) => cells.forEach(c => { if (!known.has(c)) { known.set(c, v); changed = true; } });
+  let changed = true;
+  while (changed) {
+    changed = false;
+    const rules = [];
+    open.forEach((o, i) => {
+      if (!o || !cnt[i]) return;
+      const hidden = nbrs(i).filter(j => !open[j]);
+      const cells = hidden.filter(j => !known.has(j));
+      if (cells.length) rules.push({ cells, n: cnt[i] - hidden.filter(j => known.get(j) === 'mine').length });
+    });
+    for (const r of rules) {
+      if (r.n === 0) mark(r.cells, 'safe');
+      else if (r.n === r.cells.length) mark(r.cells, 'mine');
+    }
+    if (changed) continue;
+    for (const a of rules) for (const b of rules) {
+      if (a === b || a.cells.length >= b.cells.length || !a.cells.every(c => b.cells.includes(c))) continue;
+      const diff = b.cells.filter(c => !a.cells.includes(c)), n = b.n - a.n;
+      if (n === 0) mark(diff, 'safe');
+      else if (n === diff.length) mark(diff, 'mine');
+    }
+  }
+  return known;
+}
+
 function click(i, asFlag) {
   if (done) return;
+  glow = new Set(); // 아무 동작이나 하면 힌트 표시와 안내는 지움
+  $('msg').textContent = '';
   if (asFlag && !open[i]) { flag[i] = !flag[i]; return draw(); }
   if (!started) { started = true; place(i); clock.start(); }
   if (open[i]) {
@@ -134,8 +174,19 @@ function click(i, asFlag) {
   if (!done && opened === W * H - M) {
     done = true; clock.stop();
     mine.forEach((m, j) => { if (m) flag[j] = true; });
-    $('msg').textContent = `성공! ${clock.text}`;
+    $('msg').textContent = `성공! ${clock.text}${hints ? ` · 힌트 ${hints}번` : ''}`;
   }
+  draw();
+}
+
+function hint() {
+  if (done) return;
+  if (!started) { $('msg').textContent = '먼저 아무 칸이나 열어 보세요. 첫 칸은 항상 안전해요.'; return; }
+  // 이미 맞게 깃발을 꽂은 지뢰 칸은 빼고 표시 (안전한 칸에 꽂은 깃발은 반짝여서 다시 보게 함)
+  glow = new Set([...deduce()].filter(([c, v]) => !(v === 'mine' && flag[c])).map(([c]) => c));
+  hints++;
+  $('msg').textContent = glow.size ? `확정할 수 있는 칸 ${glow.size}개가 반짝여요. 지뢰인지 안전한지는 직접 판단해 보세요.`
+    : '지금 열린 숫자만으로는 확정할 수 있는 칸이 없어요. 운에 맡겨야 할 때예요.';
   draw();
 }
 
@@ -145,7 +196,7 @@ function draw() {
     if (open[i]) return `<div class="cell open n${cnt[i]}">${cnt[i] || ''}</div>`;
     let face = flag[i] ? '🚩' : '';
     if (done && boom >= 0) face = flag[i] ? (m ? '🚩' : '❌') : m ? '💣' : '';
-    return `<button class="cell${i === boom ? ' boom' : ''}">${face}</button>`;
+    return `<button class="cell${i === boom ? ' boom' : ''}${glow.has(i) ? ' hint' : ''}">${face}</button>`;
   }).join('');
 }
 
@@ -171,6 +222,7 @@ $('custom').onsubmit = e => {
   newGame();
 };
 $('new').onclick = newGame;
+$('hintBtn').onclick = e => { e.currentTarget.blur(); hint(); };
 paintCustom();
 newGame();
 </script>
