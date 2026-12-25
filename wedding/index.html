@@ -11,14 +11,33 @@
 <meta property="og:url" content="https://domiresol.github.io/wedding/">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Meddon&family=Nanum+Pen+Script&family=Gowun+Batang&family=Noto+Sans+KR:wght@700&family=Nanum+Myeongjo&family=Cormorant+Garamond:ital@1&family=Pinyon+Script&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Meddon&family=Nanum+Pen+Script&family=Gowun+Batang&family=Noto+Sans+KR:wght@700&family=Nanum+Myeongjo&display=swap" rel="stylesheet">
 
 <style>
+    /* 조선일보명조체 (굵기 400 하나만 제공) */
+    @font-face {
+        font-family: 'ChosunMyungjo';
+        src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_one@1.0/Chosunilbo_myungjo.woff') format('woff');
+        font-weight: 400;
+        font-style: normal;
+        font-display: swap;
+    }
+
+    /* 같은 폰트를 영문/숫자/기호에만 적용 (한글과 띄어쓰기는 다음 순서 폰트 사용) */
+    @font-face {
+        font-family: 'ChosunMyungjo Latin';
+        src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_one@1.0/Chosunilbo_myungjo.woff') format('woff');
+        font-weight: 400;
+        font-style: normal;
+        font-display: swap;
+        unicode-range: U+0021-007E;
+    }
+
     * { box-sizing: border-box; }
 
     body {
         margin: 0;
-        font-family: 'Gowun Batang', 'Malgun Gothic', 'Apple SD Gothic Neo', serif;
+        font-family: 'ChosunMyungjo Latin', 'Gowun Batang', 'Malgun Gothic', 'Apple SD Gothic Neo', serif;
         background: #fff7f3;
         color: #4a4a4a;
         -webkit-user-select: none;
@@ -151,23 +170,19 @@
     }
 
     .hero-text .names {
-        font-family: 'Cormorant Garamond', serif;
-        font-style: italic;
-        font-weight: 500;
-        font-size: 2.6rem;
+        font-family: 'ChosunMyungjo', 'Nanum Myeongjo', serif;
+        font-weight: 400;
+        font-size: min(2.2rem, 9.5vw);
         letter-spacing: 1px;
         margin-bottom: 10px;
     }
 
     .hero-text .names .amp {
-        font-family: 'Pinyon Script', cursive;
-        font-style: normal;
-        font-size: 1.4em;
         margin: 0 4px;
-        vertical-align: -0.08em;
     }
 
     .hero-text .date {
+        font-family: 'ChosunMyungjo', 'Nanum Myeongjo', serif;
         font-size: 1rem;
         letter-spacing: 1px;
         opacity: 0.9;
@@ -448,6 +463,48 @@
     }
 
     /* ---------- 사진 업로드 ---------- */
+    .photo-upload { padding: 60px 28px; }
+
+    .upload-card {
+        padding: 28px 10px;
+        font-family: 'ChosunMyungjo', 'Nanum Myeongjo', serif;
+        color: #333;
+        background: #f9f9f9;
+        border-radius: 4px;
+        box-shadow: 0 1px 6px rgba(0,0,0,0.15);
+    }
+
+    .upload-card h2 {
+        margin-bottom: 20px;
+        padding-bottom: 20px;
+        border-bottom: 1px dashed #999;
+        font-size: 0.95rem;
+        font-weight: 400;
+        line-height: 24px;
+        letter-spacing: 0;
+    }
+
+    .upload-card p {
+        margin: 0 0 22px;
+        font-size: 0.9rem;
+        line-height: 22.7px;
+    }
+
+    .upload-card .upload-btn {
+        width: 227px;
+        max-width: 100%;
+        padding: 7px 0;
+        background: #b8a888;
+        border-radius: 4px;
+        box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+        font-family: inherit;
+        font-size: 0.85rem;
+        line-height: 17px;
+    }
+
+    .upload-card .upload-btn:disabled { background: #b8a888; }
+    .upload-card .upload-btn small { font-size: 0.7rem; }
+
     .upload-btn {
         display: inline-block;
         padding: 14px 32px;
@@ -552,6 +609,12 @@
         color: #333;
         cursor: pointer;
         margin-bottom: 8px;
+    }
+
+    /* 신부측과 채도/밝기는 같고 색상만 파랑 */
+    .account-toggle.groom {
+        background: #f3f9ff;
+        border-color: #d0e0f0;
     }
 
     .account-detail {
@@ -736,7 +799,16 @@
         font-size: 1.1rem;
         z-index: 50;
         cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0;
     }
+
+    /* 재생 중엔 음표, 꺼져 있으면 음소거 아이콘 */
+    #bgm-toggle .icon-off { width: 20px; height: 20px; }
+    #bgm-toggle.playing .icon-off,
+    #bgm-toggle:not(.playing) .icon-on { display: none; }
 </style>
 </head>
 <body class="intro-lock">
@@ -799,8 +871,8 @@
 
         <div class="countdown-caption" id="remainTime"></div>
         <div style="margin-top: 80px;">
-            <div class="couple-row"><span>김관용 · 윤영주 의</span><span class="role">아들</span><span style="font-weight: 700; font-size: 1.3rem;">다솔</span></div>
-            <div class="couple-row"><span>정병렬 · <img class="inline-flower" src="images/src/flower99.png" alt="">최윤심 의</span><span class="role">딸</span><span style="font-weight: 700; font-size: 1.3rem;">은경</span></div>
+            <div class="couple-row"><span>김관용 · 윤영주 의</span><span class="role">아들</span><span style="font-weight: 700; font-size: 1.3rem;">김다솔</span></div>
+            <div class="couple-row"><span>정병렬 · <img class="inline-flower" src="images/src/flower99.png" alt="">최윤심 의</span><span class="role">딸</span><span style="font-weight: 700; font-size: 1.3rem;">정은경</span></div>
         </div>
     </section>
 
@@ -814,45 +886,22 @@
         <div class="gallery-grid" id="galleryGrid"></div>
     </section>
 
-    <!-- 6. 마음 전하는 곳 -->
-    <section class="account">
-        <h2>마음 전하는 곳</h2>
-        <div class="account-block">
-            <button class="account-toggle" onclick="toggleAccount('groom')">신랑측 ▾</button>
-            <div class="account-detail" id="acc-groom">
-                <div class="account-row">
-                    <span>김다솔 국민 941602-00-058236</span>
-                    <button class="copy-btn" aria-label="복사" onclick="copyAccount('국민 941602-00-058236')"><svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
-                </div>
-                <div class="account-row">
-                    <span>김관용 국민 [계좌번호]</span>
-                    <button class="copy-btn" aria-label="복사" onclick="copyAccount('국민 [계좌번호]')"><svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
-                </div>
-                <div class="account-row">
-                    <span>윤영주 국민 [계좌번호]</span>
-                    <button class="copy-btn" aria-label="복사" onclick="copyAccount('국민 [계좌번호]')"><svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
-                </div>
-            </div>
-
-            <button class="account-toggle" onclick="toggleAccount('bride')">신부측 ▾</button>
-            <div class="account-detail" id="acc-bride">
-                <div class="account-row">
-                    <span>정은경 국민 [계좌번호]</span>
-                    <button class="copy-btn" aria-label="복사" onclick="copyAccount('국민 [계좌번호]')"><svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
-                </div>
-                <div class="account-row">
-                    <span>정병렬 국민 [계좌번호]</span>
-                    <button class="copy-btn" aria-label="복사" onclick="copyAccount('국민 [계좌번호]')"><svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
-                </div>
-            </div>
-        </div>
-    </section>
-
     <!-- 5.5 사진 업로드 -->
     <section class="photo-upload">
-        <h2>사진 업로드</h2>
-        <p class="rsvp-note">함께한 순간을 담은 사진이 있다면<br>이 곳에 나눠주세요.<br>본인의 이름을 입력하시면 그 이름으로<br>폴더가 자동으로 만들어져요.<br>(이미지 파일만 업로드 가능해요)</p>
-        <button class="upload-btn" id="uploadOpenBtn" onclick="openUploadModal()" disabled>5월 1일부터 업로드 가능해요</button>
+        <div class="upload-card">
+            <h2>2027년 5월 1일부터<br>사진 업로드가 가능합니다.</h2>
+            <p>📸저희의 스냅 작가님이 되어주세요!📸<br><br>
+                [이런 순간들을 담아주세요!]<br>
+                1. 행복한 신랑&amp;신부 사진<br>
+                2. 신랑&amp;신부 행진<br>
+                3. 가족&amp;친구들과 함께한 순간<br>
+                4. 여러분들의 사진<br><br>
+                🎁 가장 멋진 컷을 남겨주신 분께<br>
+                기프티콘을 쏩니다!<br><br>
+                당일날, 아래 공유 버튼을 통해 올려주세요!<br>
+                많은 참여 부탁드려요! 💖</p>
+            <button class="upload-btn" id="uploadOpenBtn" onclick="openUploadModal()" disabled>사진 업로드 <small>(5월 1일 OPEN)</small></button>
+        </div>
     </section>
 
     <!-- 7. RSVP
@@ -893,10 +942,45 @@
         
     </section>
 
+    <!-- 6. 마음 전하는 곳 -->
+    <section class="account">
+        <h2>마음 전하는 곳</h2>
+        <div class="account-block">
+            <button class="account-toggle groom" onclick="toggleAccount('groom')">신랑측 ▾</button>
+            <div class="account-detail" id="acc-groom">
+                <div class="account-row">
+                    <span>김다솔 국민 941602-00-058236</span>
+                    <button class="copy-btn" aria-label="복사" onclick="copyAccount('국민 941602-00-058236')"><svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
+                </div>
+                <div class="account-row">
+                    <span>김관용 국민 [계좌번호]</span>
+                    <button class="copy-btn" aria-label="복사" onclick="copyAccount('국민 [계좌번호]')"><svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
+                </div>
+                <div class="account-row">
+                    <span>윤영주 국민 [계좌번호]</span>
+                    <button class="copy-btn" aria-label="복사" onclick="copyAccount('국민 [계좌번호]')"><svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
+                </div>
+            </div>
+
+            <button class="account-toggle" onclick="toggleAccount('bride')">신부측 ▾</button>
+            <div class="account-detail" id="acc-bride">
+                <div class="account-row">
+                    <span>정은경 국민 920301-01-582800</span>
+                    <button class="copy-btn" aria-label="복사" onclick="copyAccount('국민 [계좌번호]')"><svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
+                </div>
+                <div class="account-row">
+                    <span>정병렬 국민 [계좌번호]</span>
+                    <button class="copy-btn" aria-label="복사" onclick="copyAccount('국민 [계좌번호]')"><svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
+                </div>
+            </div>
+        </div>
+    </section>
+
     <section class="thanks">
         <h2>THANK YOU</h2>
         <img src="images/main/footer01.jpg" alt="" style="width: 100%; max-width: 480px; display: block; margin: 0 auto 20px;">
-        <p class="thanks-note">잘 살겠습니다!<br>귀한 시간 내주시고 축하해주셔서 감사합니다.<br>베풀어주신 것에 늘 감사하며 살겠습니다💕</p>
+        <p class="thanks-note">감사합니다💕</p>
+        <br>
         <button class="upload-btn" onclick="shareKakao()">카카오톡으로 공유하기</button>
     </section>
 </div>
@@ -931,7 +1015,10 @@
 
 <!-- BGM -->
 <audio id="bgm" src="audio/main.mp3" loop playsinline preload="auto"></audio>
-<button id="bgm-toggle" onclick="toggleBgm()">♫</button>
+<button id="bgm-toggle" onclick="toggleBgm()" aria-label="음악 켜기">
+    <span class="icon-on">♫</span>
+    <svg class="icon-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4z" fill="currentColor"/><path d="m22 9-6 6M16 9l6 6"/></svg>
+</button>
 
 <script>
     // ---------- 새로고침해도 항상 맨 위에서 시작 ----------
@@ -1080,7 +1167,7 @@
     }
 
     // ---------- Countdown ----------
-    const targetDate = new Date("2027-05-01T12:30:00");
+    const targetDate = new Date("2027-05-01T10:30:00");
     renderCalendar(targetDate);
 
     function updateCountdown() {
@@ -1092,7 +1179,7 @@
             document.getElementById("cd-hours").textContent = "00";
             document.getElementById("cd-minutes").textContent = "00";
             document.getElementById("cd-seconds").textContent = "00";
-            document.getElementById("remainTime").innerText = "결혼식 날입니다.";
+            document.getElementById("remainTime").innerText = "축하해주셔서 감사합니다💖";
             return;
         }
 
@@ -1106,8 +1193,11 @@
         document.getElementById("cd-hours").textContent = String(hours).padStart(2, '0');
         document.getElementById("cd-minutes").textContent = String(minutes).padStart(2, '0');
         document.getElementById("cd-seconds").textContent = String(seconds).padStart(2, '0');
-        document.getElementById("remainTime").innerHTML =
-            `다솔 &#9825; 은경의 결혼식이 <b>${days}</b>일 남았습니다`;
+        // 당일 0시부터 예식 시각 전까지는 남은 일수 대신 당일 문구 표시
+        const isWeddingDay = now.toDateString() === targetDate.toDateString();
+        document.getElementById("remainTime").innerHTML = isWeddingDay
+            ? '결혼식 당일입니다💖'
+            : `다솔 &#9825; 은경의 결혼식이 <b>${days}</b>일 남았습니다`;
     }
     updateCountdown();
     setInterval(updateCountdown, 1000);
@@ -1328,18 +1418,34 @@
     // preload="auto"로 미리 다 받아두되 재생은 안 시켜서(위치 0초 유지),
     // 로드 시 소리 켠 채로 재생 시도 -> 정책상 막히면(주로 iOS/안드로이드) 첫 터치에 처음부터 재생
     const bgm = document.getElementById('bgm');
-    let bgmPlaying = false;
+    const bgmToggle = document.getElementById('bgm-toggle');
 
-    bgm.play().then(() => { bgmPlaying = true; }).catch(() => {
-        const startOnInteract = () => { bgm.play().then(() => { bgmPlaying = true; }).catch(() => {}); };
-        ['click', 'touchstart', 'scroll', 'keydown', 'wheel'].forEach(evt => {
-            document.addEventListener(evt, startOnInteract, { once: true, passive: true });
-        });
+    // 실제 재생 상태에 맞춰 버튼 아이콘 변경 (전화 등으로 멈춘 경우도 포함)
+    function updateBgmIcon() {
+        bgmToggle.classList.toggle('playing', !bgm.paused);
+        bgmToggle.setAttribute('aria-label', bgm.paused ? '음악 켜기' : '음악 끄기');
+    }
+    bgm.addEventListener('play', updateBgmIcon);
+    bgm.addEventListener('pause', updateBgmIcon);
+
+    const BGM_START_EVENTS = ['click', 'touchstart', 'scroll', 'keydown', 'wheel'];
+    function startOnInteract(e) {
+        if (bgmToggle.contains(e.target)) return; // 버튼 터치는 toggleBgm이 처리
+        bgm.play().then(stopWaitingInteract).catch(() => {});
+    }
+    // 한 번 재생됐거나 사용자가 버튼을 눌렀으면, 이후 스크롤 등으로 다시 켜지지 않게 함
+    function stopWaitingInteract() {
+        BGM_START_EVENTS.forEach(evt => document.removeEventListener(evt, startOnInteract));
+    }
+
+    bgm.play().catch(() => {
+        if (!bgm.paused) return; // 그 사이 버튼으로 이미 켠 경우
+        BGM_START_EVENTS.forEach(evt => document.addEventListener(evt, startOnInteract, { passive: true }));
     });
 
     function toggleBgm() {
-        if (bgmPlaying) { bgm.pause(); } else { bgm.play().catch(() => {}); }
-        bgmPlaying = !bgmPlaying;
+        stopWaitingInteract();
+        if (bgm.paused) { bgm.play().catch(() => {}); } else { bgm.pause(); }
     }
 </script>
 
