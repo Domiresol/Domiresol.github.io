@@ -705,8 +705,10 @@
         color: #666;
         margin-bottom: 4px;
     }
-    .transit { font-size: 0.8rem; color: #999; text-align: left; line-height: 1.8; margin-top: 20px; }
-    .transit b { color: #666; }
+    .transit { max-width: 288px; margin: 28px auto 0; font-size: 0.85rem; color: #666; text-align: left; line-height: 1.7; }
+    .transit b { font-size: 0.95rem; color: #333; }
+    .transit p { margin: 2px 0 16px; }
+    .transit p:last-child { margin-bottom: 0; }
     
     footer {
         padding: 40px 24px 80px;
@@ -888,6 +890,8 @@
 
     <!-- 5.5 사진 업로드 -->
     <section class="photo-upload">
+        <h2>게스트 스냅</h2>
+        <p>신랑과 신부의 행복한 순간을 담아주세요</p>
         <div class="upload-card">
             <h2>2027년 5월 1일부터<br>사진 업로드가 가능합니다.</h2>
             <p>📸저희의 스냅 작가님이 되어주세요!📸<br><br>
@@ -926,11 +930,6 @@
         </div> -->
         <div id="naver-map" style="width:100%; height:300px; margin:16px 0; border-radius:8px;"></div>
         <!-- <div class="map-box"><img src="images/src/mj.png" alt="MJ컨벤션 약도"></div> -->
-        <!-- <div class="transit">
-            <div><b>지하철</b> [노선/출구 안내]</div>
-            <div><b>버스</b> [정류장/노선 안내]</div>
-            <div><b>주차</b> [주차 안내]</div>
-        </div> -->
         <div class="map-links">
             <a href="https://naver.me/xjgcfH6y" target="_blank"><img src="https://www.google.com/s2/favicons?domain=map.naver.com&sz=64" alt="">네이버지도</a>
             <a href="https://place.map.kakao.com/27339651" target="_blank"><img src="https://www.google.com/s2/favicons?domain=map.kakao.com&sz=64" alt="">카카오맵</a>
@@ -939,7 +938,12 @@
             <a href="#" onclick="openKakaoNavi(); return false;"><img src="https://www.google.com/s2/favicons?domain=map.kakao.com&sz=64" alt="">카카오내비</a>
             <a href="#" onclick="openTmap(); return false;"><img src="https://www.google.com/s2/favicons?domain=tmap.co.kr&sz=64" alt="">티맵</a>
         </div>
-        
+        <div class="transit">
+            <b>지하철</b>
+            <p>소사역 4번출구 도보 3분 (50m)<br>(급행 미정차)</p>
+            <b>주차</b>
+            <p>건물 내 주차타워 이용가능<br>(2시간 무료 / 이후 10분당 1,000원)</p>
+        </div>
     </section>
 
     <!-- 6. 마음 전하는 곳 -->
