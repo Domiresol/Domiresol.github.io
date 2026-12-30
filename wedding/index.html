@@ -1539,7 +1539,9 @@
     bgm.addEventListener('play', updateBgmIcon);
     bgm.addEventListener('pause', updateBgmIcon);
 
-    const BGM_START_EVENTS = ['click', 'touchstart', 'scroll', 'keydown', 'wheel'];
+    // 브라우저는 touchend·pointerup·click·keydown 같은 '사용자 동작'에서만 소리 재생을 허락합니다.
+    // scroll·wheel·touchstart만으로는 막히므로, 손가락으로 스크롤하고 뗄 때 나오는 touchend·pointerup을 함께 듣습니다.
+    const BGM_START_EVENTS = ['touchend', 'pointerup', 'click', 'keydown', 'touchstart', 'scroll', 'wheel'];
     function startOnInteract(e) {
         if (bgmToggle.contains(e.target)) return; // 버튼 터치는 toggleBgm이 처리
         bgm.play().then(stopWaitingInteract).catch(() => {});
