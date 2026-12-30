@@ -11,7 +11,7 @@
 <meta property="og:url" content="https://domiresol.github.io/wedding/">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Meddon&family=Nanum+Pen+Script&family=Gowun+Batang&family=Noto+Sans+KR:wght@700&family=Nanum+Myeongjo&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Meddon&family=Nanum+Pen+Script&family=Gowun+Batang&family=Noto+Sans+KR:wght@700&family=Nanum+Myeongjo&family=Sacramento&display=swap" rel="stylesheet">
 
 <style>
     /* 조선일보명조체 (굵기 400 하나만 제공) */
@@ -98,17 +98,46 @@
     .intro-text {
         font-family: 'Nanum Pen Script', cursive;
         fill: #ffb7ce;
-        fill-opacity: 0;
-        stroke: #ffb7ce;
-        stroke-opacity: 1;
-        stroke-width: 1.2;
-        stroke-dasharray: 1000;
-        stroke-dashoffset: 1000;
-        transition: stroke-dashoffset 1.6s ease, fill-opacity 0.5s ease, stroke-opacity 0.5s ease;
-        margin-top: 20px;
     }
 
-    .intro-text.filled { fill-opacity: 1; stroke-opacity: 0; }
+    /* 마스크 안의 굵은 펜 선입니다. 선이 그어진 자리만 글씨가 드러납니다.
+       pathLength="1"이라 선 길이를 재지 않고 dashoffset 1 → 0으로 그립니다. */
+    .intro-pen {
+        fill: none;
+        stroke: #fff;
+        stroke-width: 22;
+        stroke-linecap: butt;
+        stroke-linejoin: round;
+        stroke-dasharray: 1 1;
+        stroke-dashoffset: 1;
+    }
+
+    /* ?intro3: 영문 필기체 폰트 + 마스크 */
+    #introMaskSvg .intro-text.en { font-family: 'Sacramento', cursive; font-size: 64px; }
+
+    /* ?intro2: 영문 단선 필기체 (Hershey Script 획을 펜으로 긋는 방식) */
+    .intro-hand { display: none; }
+    body.intro-v2 .intro-hand { display: block; }
+    body.intro-v2 #introMaskSvg { display: none; }
+
+    .intro-hand path {
+        fill: none;
+        stroke: #ffb7ce;
+        stroke-width: 2.4;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        /* 시작 전 둥근 끝점이 점으로 보이지 않게 offset을 1보다 살짝 크게 둡니다. */
+        stroke-dasharray: 1 2;
+        stroke-dashoffset: 1.05;
+    }
+
+    .intro-hand.play path {
+        animation: intro-write var(--t) linear var(--d) forwards;
+    }
+
+    @keyframes intro-write {
+        to { stroke-dashoffset: 0; }
+    }
 
     #introLine1 { font-size: 54px; }
     #introLine2 { font-size: 54px; }
@@ -819,9 +848,54 @@
 
 <div class="intro-splash" id="introSplash">
     <button type="button" class="intro-skip" onclick="finishIntro()">건너뛰기</button>
-    <svg class="intro-svg" viewBox="0 0 400 200">
-        <text class="intro-text" id="introLine1" x="200" y="80" text-anchor="middle">다솔 은경</text>
-        <text class="intro-text" id="introLine2" x="200" y="150" text-anchor="middle">결혼합니다!</text>
+    <svg class="intro-svg" id="introMaskSvg" viewBox="0 0 400 200">
+        <defs>
+            <mask id="introMask1"><path class="intro-pen" id="introPen1" pathLength="1"/></mask>
+            <mask id="introMask2"><path class="intro-pen" id="introPen2" pathLength="1"/></mask>
+        </defs>
+        <text class="intro-text" id="introLine1" x="200" y="80" text-anchor="middle" mask="url(#introMask1)">다솔 은경</text>
+        <text class="intro-text" id="introLine2" x="200" y="150" text-anchor="middle" mask="url(#introMask2)">결혼합니다!</text>
+    </svg>
+    <!-- ?intro2: Hershey Script(단선 필기체) 획. --d는 시작 시각, --t는 긋는 시간입니다. -->
+    <svg class="intro-svg intro-hand" id="introHand" viewBox="0 0 400 200">
+        <path pathLength="1" style="--d:0ms;--t:78ms" d="M45.9 61.5 L42.1 59.6 L40.2 55.9 L40.2 54.0 L42.1 50.2 L45.9 48.3 L47.8 48.3 L51.6 50.2 L53.5 54.0 L53.5 59.6 L51.6 88.0"/>
+        <path pathLength="1" style="--d:93ms;--t:54ms" d="M70.5 48.3 L51.6 88.0"/>
+        <path pathLength="1" style="--d:162ms;--t:49ms" d="M70.5 48.3 L66.7 88.0"/>
+        <path pathLength="1" style="--d:226ms;--t:60ms" d="M93.2 48.3 L89.4 50.2 L83.7 55.9 L78.0 63.4 L72.4 74.8 L66.7 88.0"/>
+        <path pathLength="1" style="--d:301ms;--t:73ms" d="M91.3 84.2 L95.1 82.3 L96.9 80.4 L98.8 76.7 L98.8 72.9 L96.9 71.0 L95.1 71.0 L91.3 72.9 L89.4 76.7 L89.4 82.3 L91.3 86.1 L95.1 88.0 L98.8 88.0 L102.6 86.1 L104.5 84.2 L108.3 78.5"/>
+        <path pathLength="1" style="--d:389ms;--t:40ms" d="M123.4 52.1 L121.5 50.2 L123.4 48.3 L125.3 50.2 L125.3 52.1 L123.4 55.9 L119.6 59.6"/>
+        <path pathLength="1" style="--d:444ms;--t:65ms" d="M129.1 78.5 L132.9 72.9 L134.8 69.1 L134.8 72.9 L140.4 72.9 L142.3 74.8 L142.3 78.5 L140.4 84.2 L140.4 86.1 L142.3 88.0 L144.2 88.0 L148.0 86.1 L149.9 84.2 L153.7 78.5"/>
+        <path pathLength="1" style="--d:524ms;--t:73ms" d="M155.6 84.2 L159.3 82.3 L161.2 80.4 L163.1 76.7 L163.1 72.9 L161.2 71.0 L159.3 71.0 L155.6 72.9 L153.7 76.7 L153.7 82.3 L155.6 86.1 L159.3 88.0 L163.1 88.0 L166.9 86.1 L168.8 84.2 L172.6 78.5"/>
+        <path pathLength="1" style="--d:612ms;--t:57ms" d="M219.9 76.7 L218.0 72.9 L214.2 71.0 L210.4 71.0 L206.6 72.9 L204.7 74.8 L202.8 78.5 L202.8 82.3 L204.7 86.1 L208.5 88.0 L212.3 88.0 L216.1 86.1 L218.0 84.2"/>
+        <path pathLength="1" style="--d:684ms;--t:111ms" d="M221.7 71.0 L218.0 84.2 L210.4 105.0 L208.5 108.8 L204.7 110.7 L202.8 108.8 L202.8 105.0 L204.7 99.3 L210.4 93.7 L216.1 89.9 L219.9 88.0 L225.5 84.2 L231.2 78.5"/>
+        <path pathLength="1" style="--d:811ms;--t:73ms" d="M233.1 84.2 L236.9 82.3 L238.8 80.4 L240.7 76.7 L240.7 72.9 L238.8 71.0 L236.9 71.0 L233.1 72.9 L231.2 76.7 L231.2 82.3 L233.1 86.1 L236.9 88.0 L240.7 88.0 L244.4 86.1 L246.3 84.2 L250.1 78.5"/>
+        <path pathLength="1" style="--d:899ms;--t:40ms" d="M250.1 78.5 L253.9 72.9 L257.7 65.3"/>
+        <path pathLength="1" style="--d:954ms;--t:74ms" d="M263.3 48.3 L252.0 82.3 L252.0 86.1 L253.9 88.0 L257.7 88.0 L261.5 86.1 L263.3 84.2 L267.1 78.5"/>
+        <path pathLength="1" style="--d:1042ms;--t:40ms" d="M252.0 63.4 L265.2 63.4"/>
+        <path pathLength="1" style="--d:1097ms;--t:40ms" d="M267.1 78.5 L270.9 72.9 L274.7 65.3"/>
+        <path pathLength="1" style="--d:1152ms;--t:74ms" d="M280.4 48.3 L269.0 82.3 L269.0 86.1 L270.9 88.0 L274.7 88.0 L278.5 86.1 L280.4 84.2 L284.1 78.5"/>
+        <path pathLength="1" style="--d:1241ms;--t:40ms" d="M269.0 63.4 L282.3 63.4"/>
+        <path pathLength="1" style="--d:1296ms;--t:40ms" d="M289.8 61.5 L289.8 63.4 L291.7 63.4 L291.7 61.5 L289.8 61.5"/>
+        <path pathLength="1" style="--d:1351ms;--t:52ms" d="M284.1 78.5 L287.9 71.0 L284.1 82.3 L284.1 86.1 L286.0 88.0 L287.9 88.0 L291.7 86.1 L293.6 84.2 L297.4 78.5"/>
+        <path pathLength="1" style="--d:1418ms;--t:40ms" d="M297.4 78.5 L301.2 72.9 L304.9 71.0 L306.8 72.9 L306.8 74.8 L304.9 82.3 L303.1 88.0"/>
+        <path pathLength="1" style="--d:1473ms;--t:66ms" d="M304.9 82.3 L306.8 78.5 L310.6 72.9 L314.4 71.0 L318.2 71.0 L320.1 72.9 L320.1 76.7 L318.2 82.3 L318.2 86.1 L320.1 88.0 L322.0 88.0 L325.7 86.1 L327.6 84.2 L331.4 78.5"/>
+        <path pathLength="1" style="--d:1554ms;--t:57ms" d="M348.4 76.7 L346.5 72.9 L342.8 71.0 L339.0 71.0 L335.2 72.9 L333.3 74.8 L331.4 78.5 L331.4 82.3 L333.3 86.1 L337.1 88.0 L340.9 88.0 L344.7 86.1 L346.5 84.2"/>
+        <path pathLength="1" style="--d:1626ms;--t:111ms" d="M350.3 71.0 L346.5 84.2 L339.0 105.0 L337.1 108.8 L333.3 110.7 L331.4 108.8 L331.4 105.0 L333.3 99.3 L339.0 93.7 L344.7 89.9 L348.4 88.0 L354.1 84.2 L359.8 78.5"/>
+        <path pathLength="1" style="--d:1752ms;--t:40ms" d="M96.9 148.5 L100.7 142.9 L104.5 141.0 L106.4 142.9 L106.4 144.8 L104.5 152.3 L102.6 158.0"/>
+        <path pathLength="1" style="--d:1807ms;--t:46ms" d="M104.5 152.3 L106.4 148.5 L110.2 142.9 L114.0 141.0 L117.7 141.0 L119.6 142.9 L119.6 144.8 L117.7 152.3 L115.9 158.0"/>
+        <path pathLength="1" style="--d:1868ms;--t:66ms" d="M117.7 152.3 L119.6 148.5 L123.4 142.9 L127.2 141.0 L131.0 141.0 L132.9 142.9 L132.9 146.7 L131.0 152.3 L131.0 156.1 L132.9 158.0 L134.8 158.0 L138.5 156.1 L140.4 154.2 L144.2 148.5"/>
+        <path pathLength="1" style="--d:1949ms;--t:115ms" d="M161.2 146.7 L159.3 142.9 L155.6 141.0 L151.8 141.0 L148.0 142.9 L146.1 144.8 L144.2 148.5 L144.2 152.3 L146.1 156.1 L149.9 158.0 L153.7 158.0 L157.5 156.1 L159.3 152.3 L163.1 141.0 L161.2 150.4 L161.2 156.1 L163.1 158.0 L165.0 158.0 L168.8 156.1 L170.7 154.2 L174.5 148.5"/>
+        <path pathLength="1" style="--d:2079ms;--t:65ms" d="M174.5 148.5 L178.3 142.9 L180.1 139.1 L180.1 142.9 L185.8 142.9 L187.7 144.8 L187.7 148.5 L185.8 154.2 L185.8 156.1 L187.7 158.0 L189.6 158.0 L193.4 156.1 L195.3 154.2 L199.1 148.5"/>
+        <path pathLength="1" style="--d:2159ms;--t:65ms" d="M199.1 148.5 L202.8 142.9 L204.7 139.1 L204.7 142.9 L210.4 142.9 L212.3 144.8 L212.3 148.5 L210.4 154.2 L210.4 156.1 L212.3 158.0 L214.2 158.0 L218.0 156.1 L219.9 154.2 L223.6 148.5"/>
+        <path pathLength="1" style="--d:2239ms;--t:40ms" d="M229.3 131.5 L229.3 133.4 L231.2 133.4 L231.2 131.5 L229.3 131.5"/>
+        <path pathLength="1" style="--d:2294ms;--t:52ms" d="M223.6 148.5 L227.4 141.0 L223.6 152.3 L223.6 156.1 L225.5 158.0 L227.4 158.0 L231.2 156.1 L233.1 154.2 L236.9 148.5"/>
+        <path pathLength="1" style="--d:2362ms;--t:73ms" d="M238.8 154.2 L242.5 152.3 L244.4 150.4 L246.3 146.7 L246.3 142.9 L244.4 141.0 L242.5 141.0 L238.8 142.9 L236.9 146.7 L236.9 152.3 L238.8 156.1 L242.5 158.0 L246.3 158.0 L250.1 156.1 L252.0 154.2 L255.8 148.5"/>
+        <path pathLength="1" style="--d:2450ms;--t:103ms" d="M272.8 146.7 L270.9 142.9 L267.1 141.0 L263.3 141.0 L259.6 142.9 L257.7 144.8 L255.8 148.5 L255.8 152.3 L257.7 156.1 L261.5 158.0 L265.2 158.0 L269.0 156.1 L270.9 152.3 L282.3 118.3"/>
+        <path pathLength="1" style="--d:2568ms;--t:41ms" d="M274.7 141.0 L272.8 150.4 L272.8 156.1 L274.7 158.0 L276.6 158.0 L280.4 156.1 L282.3 154.2 L286.0 148.5"/>
+        <path pathLength="1" style="--d:2624ms;--t:40ms" d="M301.2 118.3 L299.3 120.2 L295.5 142.9"/>
+        <path pathLength="1" style="--d:2679ms;--t:40ms" d="M301.2 120.2 L295.5 142.9"/>
+        <path pathLength="1" style="--d:2734ms;--t:40ms" d="M301.2 118.3 L303.1 120.2 L295.5 142.9"/>
+        <path pathLength="1" style="--d:2789ms;--t:40ms" d="M291.7 154.2 L289.8 156.1 L291.7 158.0 L293.6 156.1 L291.7 154.2"/>
     </svg>
 </div>
 
@@ -1034,19 +1108,27 @@
     if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
     window.scrollTo(0, 0);
 
-    // ---------- 인트로 손글씨 (그려지고 1초 후 스플래시 제거 + 스크롤 해제) ----------
-    function drawIntroText(el, drawDelay, fillDelay) {
-        // 폰트 로딩 전 fallback 폰트로 측정된 길이가 남아있으면 draw가 어긋나 보이므로,
-        // 트랜지션을 잠깐 끄고 실제 길이로 다시 세팅한 뒤 강제 리플로우로 확정시킴
-        const len = el.getComputedTextLength();
-        el.style.transition = 'none';
-        el.style.strokeDasharray = len;
-        el.style.strokeDashoffset = len;
-        el.getBoundingClientRect();
-        el.style.transition = '';
+    // ---------- 인트로 손글씨 (마스크 펜 선이 지나가며 글씨를 드러냄) ----------
+    // 폰트 로딩 후 글자 영역(getBBox)을 재서, 그 위를 위아래로 지그재그하며 오른쪽으로 가는 펜 선을 만듭니다.
+    // 한 글자씩 위에서 아래로 훑으며 왼쪽에서 오른쪽으로 써지는 느낌이 납니다.
+    function drawIntroText(textEl, penEl, delay, duration) {
+        const box = textEl.getBBox();
+        const pad = 6;
+        const step = 8; // 지그재그 간격. 펜 굵기(22)보다 충분히 좁아야 빈틈이 없습니다.
+        const top = box.y - pad;
+        const bottom = box.y + box.height + pad;
+        const right = box.x + box.width + pad;
 
-        setTimeout(() => { el.style.strokeDashoffset = 0; }, drawDelay);
-        setTimeout(() => { el.classList.add('filled'); }, fillDelay);
+        let d = '';
+        for (let x = box.x - pad, i = 0; x <= right + step; x += step, i++) {
+            d += `${i ? 'L' : 'M'}${x.toFixed(1)} ${i % 2 ? bottom : top} `;
+        }
+        penEl.setAttribute('d', d);
+
+        setTimeout(() => {
+            penEl.style.transition = `stroke-dashoffset ${duration}ms linear`;
+            penEl.style.strokeDashoffset = 0;
+        }, delay);
     }
 
     // 메인 이미지 로딩 끝날 때까지 기다렸다가 인트로 재생 (실패해도 그냥 진행)
@@ -1068,15 +1150,35 @@
         document.body.classList.add('intro-done');
     }
 
+    // 인트로 방식 비교용: ?intro1 한글 마스크(기본), ?intro2 영문 단선 필기체, ?intro3 영문 필기체 폰트 + 마스크
+    const introParams = new URLSearchParams(location.search);
+    const introVariant = introParams.has('intro2') ? 2 : introParams.has('intro3') ? 3 : 1;
+    if (introVariant === 2) {
+        document.body.classList.add('intro-v2');
+    } else if (introVariant === 3) {
+        // 폰트 로딩 전에 글자를 바꿔 두어야 document.fonts.ready가 Sacramento까지 기다립니다.
+        const line1 = document.getElementById('introLine1');
+        const line2 = document.getElementById('introLine2');
+        line1.textContent = "We're getting";
+        line2.textContent = 'married!';
+        line1.classList.add('en');
+        line2.classList.add('en');
+    }
+
     // 개발 중 인트로 매번 보기 귀찮으면 index.html?nointro 로 접속
-    if (new URLSearchParams(location.search).has('nointro')) {
+    if (introParams.has('nointro')) {
         finishIntro();
     } else {
         Promise.all([document.fonts.ready, heroImageReady]).then(() => {
             // 로딩 중에 건너뛰었으면 애니메이션을 시작하지 않습니다.
             if (introFinished) return;
-            drawIntroText(document.getElementById('introLine1'), 300, 1900);
-            drawIntroText(document.getElementById('introLine2'), 1600, 3200);
+            if (introVariant === 2) {
+                // 획마다 CSS 변수(--d, --t)로 순서와 속도가 정해져 있어 클래스만 붙이면 됩니다. 약 2.8초 걸립니다.
+                setTimeout(() => document.getElementById('introHand').classList.add('play'), 300);
+            } else {
+                drawIntroText(document.getElementById('introLine1'), document.getElementById('introPen1'), 300, 1200);
+                drawIntroText(document.getElementById('introLine2'), document.getElementById('introPen2'), 1600, 1500);
+            }
 
             setTimeout(finishIntro, 4700);
         });
