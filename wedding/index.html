@@ -112,13 +112,13 @@
         stroke-dashoffset: 1;
     }
 
-    /* ?intro3: 영문 필기체 폰트 + 마스크 */
+    /* ?intro2: 영문 필기체 폰트 + 마스크 */
     #introMaskSvg .intro-text.en { font-family: 'Sacramento', cursive; font-size: 64px; }
 
-    /* ?intro2: 영문 단선 필기체 (Hershey Script 획을 펜으로 긋는 방식) */
+    /* 기본 인트로: 영문 단선 필기체 (Hershey Script 획을 펜으로 긋는 방식) */
     .intro-hand { display: none; }
-    body.intro-v2 .intro-hand { display: block; }
-    body.intro-v2 #introMaskSvg { display: none; }
+    body.intro-hand-on .intro-hand { display: block; }
+    body.intro-hand-on #introMaskSvg { display: none; }
 
     .intro-hand path {
         fill: none;
@@ -856,7 +856,7 @@
         <text class="intro-text" id="introLine1" x="200" y="80" text-anchor="middle" mask="url(#introMask1)">다솔 은경</text>
         <text class="intro-text" id="introLine2" x="200" y="150" text-anchor="middle" mask="url(#introMask2)">결혼합니다!</text>
     </svg>
-    <!-- ?intro2: Hershey Script(단선 필기체) 획. --d는 시작 시각, --t는 긋는 시간입니다. -->
+    <!-- 기본 인트로: Hershey Script(단선 필기체) 획. --d는 시작 시각, --t는 긋는 시간입니다. -->
     <svg class="intro-svg intro-hand" id="introHand" viewBox="0 0 400 200">
         <path pathLength="1" style="--d:0ms;--t:78ms" d="M45.9 61.5 L42.1 59.6 L40.2 55.9 L40.2 54.0 L42.1 50.2 L45.9 48.3 L47.8 48.3 L51.6 50.2 L53.5 54.0 L53.5 59.6 L51.6 88.0"/>
         <path pathLength="1" style="--d:93ms;--t:54ms" d="M70.5 48.3 L51.6 88.0"/>
@@ -1150,12 +1150,12 @@
         document.body.classList.add('intro-done');
     }
 
-    // 인트로 방식 비교용: ?intro1 한글 마스크(기본), ?intro2 영문 단선 필기체, ?intro3 영문 필기체 폰트 + 마스크
+    // 인트로 방식: 기본은 영문 단선 필기체. 비교용으로 ?intro1 한글 마스크, ?intro2 영문 필기체 폰트 + 마스크
     const introParams = new URLSearchParams(location.search);
-    const introVariant = introParams.has('intro2') ? 2 : introParams.has('intro3') ? 3 : 1;
-    if (introVariant === 2) {
-        document.body.classList.add('intro-v2');
-    } else if (introVariant === 3) {
+    const introVariant = introParams.has('intro1') ? 'ko' : introParams.has('intro2') ? 'en' : 'hand';
+    if (introVariant === 'hand') {
+        document.body.classList.add('intro-hand-on');
+    } else if (introVariant === 'en') {
         // 폰트 로딩 전에 글자를 바꿔 두어야 document.fonts.ready가 Sacramento까지 기다립니다.
         const line1 = document.getElementById('introLine1');
         const line2 = document.getElementById('introLine2');
@@ -1172,7 +1172,7 @@
         Promise.all([document.fonts.ready, heroImageReady]).then(() => {
             // 로딩 중에 건너뛰었으면 애니메이션을 시작하지 않습니다.
             if (introFinished) return;
-            if (introVariant === 2) {
+            if (introVariant === 'hand') {
                 // 획마다 CSS 변수(--d, --t)로 순서와 속도가 정해져 있어 클래스만 붙이면 됩니다. 약 2.8초 걸립니다.
                 setTimeout(() => document.getElementById('introHand').classList.add('play'), 300);
             } else {
