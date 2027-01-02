@@ -687,6 +687,44 @@
     }
     
     /* ---------- 오시는길 ---------- */
+    .map-wrap {
+        position: relative;
+        z-index: 0;
+        height: 300px;
+        margin: 16px 0;
+        border-radius: 8px;
+        overflow: hidden;
+    }
+
+    #naver-map { width: 100%; height: 100%; }
+
+    /* 스크롤하다 지도가 움직이지 않게 덮어두는 투명 막 (탭하면 사라짐) */
+    .map-guard {
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+        width: 100%;
+        padding: 0 0 16px;
+        border: none;
+        background: transparent;
+        font-family: inherit;
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    .map-guard[hidden] { display: none; }
+
+    .map-guard span {
+        padding: 9px 16px;
+        border-radius: 20px;
+        background: rgba(0,0,0,0.55);
+        color: #fff;
+        font-size: 0.85rem;
+    }
+
     .map-box {
         width: 100%;
         border-radius: 10px;
@@ -1007,7 +1045,10 @@
             <span>경기 부천시 소사구 소사본동 65-7</span>
             <button class="copy-btn" aria-label="복사" onclick="copyAddress('경기 부천시 소사구 소사본동 65-7')"><svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
         </div> -->
-        <div id="naver-map" style="width:100%; height:300px; margin:16px 0; border-radius:8px;"></div>
+        <div class="map-wrap">
+            <div id="naver-map"></div>
+            <button type="button" class="map-guard" onclick="this.hidden = true"><span>지도를 눌러 움직일 수 있어요</span></button>
+        </div>
         <!-- <div class="map-box"><img src="images/src/mj.png" alt="MJ컨벤션 약도"></div> -->
         <div class="map-links">
             <a href="https://naver.me/xjgcfH6y" target="_blank"><img src="https://www.google.com/s2/favicons?domain=map.naver.com&sz=64" alt="">네이버지도</a>
@@ -1049,18 +1090,17 @@
             <div class="account-detail" id="acc-bride">
                 <div class="account-row">
                     <span>정은경 국민 920301-01-582800</span>
-                    <button class="copy-btn" aria-label="복사" onclick="copyAccount('국민 [계좌번호]')"><svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
+                    <button class="copy-btn" aria-label="복사" onclick="copyAccount('국민 920301-01-582800')"><svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
                 </div>
                 <div class="account-row">
-                    <span>정병렬 국민 [계좌번호]</span>
-                    <button class="copy-btn" aria-label="복사" onclick="copyAccount('국민 [계좌번호]')"><svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
+                    <span>정병렬 우리 1002-150-797818</span>
+                    <button class="copy-btn" aria-label="복사" onclick="copyAccount('우리 1002-150-797818')"><svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
                 </div>
             </div>
         </div>
     </section>
 
     <section class="thanks">
-        <h2>THANK YOU</h2>
         <img src="images/main/footer01.jpg" alt="" style="width: 100%; max-width: 480px; display: block; margin: 0 auto 20px;">
         <p class="thanks-note">감사합니다💕</p>
         <br>
